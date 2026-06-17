@@ -1,0 +1,51 @@
+{
+  "name": "smart-form-validator",
+  "version": "1.0.0",
+  "description": "智能表单校验类库 - 为在线表单产品提供字段规则注册、实时校验、提交前统一检查、错误信息格式化、条件显示判断、重复值检测和填写进度计算等能力",
+  "main": "dist/index.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "npm run build:umd && npm run build:esm && npm run build:types",
+    "build:umd": "cross-env NODE_ENV=production rollup -c --format umd --file dist/index.js",
+    "build:esm": "cross-env NODE_ENV=production rollup -c --format esm --file dist/index.esm.js",
+    "build:types": "tsc --emitDeclarationOnly --declaration --outDir dist src/index.ts",
+    "dev": "rollup -c -w",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix"
+  },
+  "keywords": [
+    "form",
+    "validator",
+    "validation",
+    "smart-form",
+    "form-validation",
+    "input-validation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^25.0.0",
+    "@rollup/plugin-node-resolve": "^15.0.0",
+    "@rollup/plugin-typescript": "^11.0.0",
+    "@types/jest": "^29.0.0",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "rollup": "^4.0.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "ts-jest": "^29.0.0",
+    "tslib": "^2.6.0",
+    "typescript": "^5.0.0"
+  },
+  "files": [
+    "dist",
+    "src"
+  ]
+}

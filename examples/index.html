@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能表单校验类库 - 在线演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group label .required {
+            color: #f44336;
+            margin-left: 4px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input.error {
+            border-color: #f44336;
+        }
+
+        .form-group input.warning {
+            border-color: #ff9800;
+        }
+
+        .form-group input.valid {
+            border-color: #4caf50;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-message::before {
+            content: '⚠';
+            margin-right: 6px;
+        }
+
+        .warning-message {
+            color: #ff9800;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .warning-message::before {
+            content: '⚡';
+            margin-right: 6px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .suggestions-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff8e1;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .suggestions-section h3 {
+            color: #f57c00;
+            margin-bottom: 10px;
+        }
+
+        .suggestions-section ul {
+            list-style: none;
+        }
+
+        .suggestions-section li {
+            padding: 6px 0;
+            color: #666;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .suggestions-section li::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 30px 0;
+        }
+
+        .group-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: inline-block;
+        }
+
+        .debug-panel {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .debug-panel h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .debug-panel pre {
+            background: #333;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            max-height: 300px;
+        }
+
+        .hidden-field {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 智能表单校验演示</h1>
+            <p>Smart Form Validator - 实时校验 · 智能提示 · 进度追踪</p>
+        </div>
+
+        <div class="form-card">
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text">
+                    <span>填写进度</span>
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+
+            <form id="demoForm">
+                <h2 class="group-title">👤 基本信息</h2>
+                
+                <div class="form-group">
+                    <label for="realName">真实姓名<span class="required">*</span></label>
+                    <input type="text" id="realName" name="realName" placeholder="请输入您的真实姓名">
+                    <div id="realNameError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">手机号码<span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" placeholder="请输入11位手机号">
+                    <div id="phoneError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">邮箱地址</label>
+                    <input type="email" id="email" name="email" placeholder="请输入邮箱（选填）">
+                    <div id="emailError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="birthday">出生日期<span class="required">*</span></label>
+                    <input type="date" id="birthday" name="birthday">
+                    <div id="birthdayError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <hr class="section-divider">
+
+                <h2 class="group-title">🏠 联系地址</h2>
+
+                <div class="form-group">
+                    <label for="address">详细地址<span class="required">*</span></label>
+                    <input type="text" id="address" name="address" placeholder="请输入详细地址">
+                    <div id="addressError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <hr class="section-divider">
+
+                <h2 class="group-title">💰 财务信息</h2>
+
+                <div class="form-group">
+                    <label for="amount">预算金额<span class="required">*</span></label>
+                    <input type="text" id="amount" name="amount" placeholder="请输入预算金额（元）">
+                    <div id="amountError" class="error-message" style="display: none;"></div>
+                    <div id="amountWarning" class="warning-message" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label style="cursor: pointer;">
+                        <input type="checkbox" id="hasCompany" name="hasCompany">
+                        我有公司
+                    </label>
+                </div>
+
+                <div class="form-group hidden-field" id="companyNameGroup">
+                    <label for="companyName">公司名称<span class="required">*</span></label>
+                    <input type="text" id="companyName" name="companyName" placeholder="请输入公司名称">
+                    <div id="companyNameError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <hr class="section-divider">
+
+                <h2 class="group-title">🎯 兴趣爱好</h2>
+
+                <div class="form-group">
+                    <label>请选择您的兴趣爱好<span class="required">*</span> <small style="color: #999; font-weight: normal;">（至少选择1项，最多选择3项）</small></label>
+                    <div class="checkbox-group" id="hobbiesGroup">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="hobbies" value="reading">
+                            阅读
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="hobbies" value="sports">
+                            运动
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="hobbies" value="music">
+                            音乐
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="hobbies" value="travel">
+                            旅行
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="hobbies" value="photography">
+                            摄影
+                        </label>
+                    </div>
+                    <div id="hobbiesError" class="error-message" style="display: none;"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" id="resetBtn">重置表单</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">提交表单</button>
+                </div>
+            </form>
+
+            <div id="suggestionsSection" class="suggestions-section" style="display: none;">
+                <h3>💡 修正建议</h3>
+                <ul id="suggestionsList"></ul>
+            </div>
+
+            <div class="debug-panel">
+                <h3>🔍 调试信息</h3>
+                <pre id="debugOutput">等待校验...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/index.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const { SmartFormValidator } = window.SmartFormValidator || {};
+            
+            if (!SmartFormValidator) {
+                console.error('SmartFormValidator 未加载，请先运行 npm run build');
+                document.getElementById('debugOutput').textContent = 
+                    '错误：SmartFormValidator 未加载\n请先运行 npm run build 构建项目';
+                return;
+            }
+
+            const validator = new SmartFormValidator({
+                formId: 'demo-form',
+                validateOnBlur: true,
+                validateOnChange: true,
+                persistSummary: true
+            });
+
+            validator.registerRule({
+                name: 'ageRange',
+                validator: (value) => {
+                    if (!value) return true;
+                    const birthDate = new Date(value);
+                    const today = new Date();
+                    let age = today.getFullYear() - birthDate.getFullYear();
+                    const monthDiff = today.getMonth() - birthDate.getMonth();
+                    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                        age--;
+                    }
+                    if (age < 18) {
+                        return '年龄必须满18周岁';
+                    }
+                    if (age > 120) {
+                        return '请输入有效的出生日期';
+                    }
+                    return true;
+                },
+                defaultSeverity: 'error'
+            });
+
+            validator.registerRule({
+                name: 'amountWarning',
+                validator: (value) => {
+                    if (!value) return true;
+                    const numValue = parseFloat(value);
+                    if (numValue > 100000) {
+                        return '金额较大，请确认是否正确';
+                    }
+                    return true;
+                },
+                defaultSeverity: 'warning'
+            });
+
+            const fields = [
+                {
+                    name: 'realName',
+                    label: '真实姓名',
+                    type: 'name',
+                    group: 'basic',
+                    required: true
+                },
+                {
+                    name: 'phone',
+                    label: '手机号码',
+                    type: 'phone',
+                    group: 'basic',
+                    required: true,
+                    unique: true
+                },
+                {
+                    name: 'email',
+                    label: '邮箱地址',
+                    type: 'email',
+                    group: 'basic',
+                    required: false
+                },
+                {
+                    name: 'birthday',
+                    label: '出生日期',
+                    type: 'date',
+                    group: 'basic',
+                    required: true,
+                    rules: [{ type: 'ageRange' }]
+                },
+                {
+                    name: 'address',
+                    label: '详细地址',
+                    type: 'address',
+                    group: 'address',
+                    required: true
+                },
+                {
+                    name: 'amount',
+                    label: '预算金额',
+                    type: 'amount',
+                    group: 'financial',
+                    required: true,
+                    rules: [
+                        { min: 0, max: 1000000 },
+                        { type: 'amountWarning' }
+                    ]
+                },
+                {
+                    name: 'hasCompany',
+                    label: '是否有公司',
+                    type: 'custom',
+                    group: 'financial',
+                    required: true,
+                    defaultValue: false
+                },
+                {
+                    name: 'companyName',
+                    label: '公司名称',
+                    type: 'text',
+                    group: 'financial',
+                    required: true,
+                    visible: (formData) => formData.hasCompany === true
+                },
+                {
+                    name: 'hobbies',
+                    label: '兴趣爱好',
+                    type: 'multiselect',
+                    group: 'preferences',
+                    required: true,
+                    rules: [{ type: 'multiselect', min: 1, max: 3 }]
+                }
+            ];
+
+            validator.registerFields(fields);
+
+            validator.on('valueChange', ({ fieldName, value }) => {
+                updateFieldUI(fieldName);
+                
+                if (fieldName === 'hasCompany') {
+                    const companyGroup = document.getElementById('companyNameGroup');
+                    if (value) {
+                        companyGroup.classList.remove('hidden-field');
+                    } else {
+                        companyGroup.classList.add('hidden-field');
+                    }
+                }
+                
+                if (fieldName === 'hobbies') {
+                    validator.setValue('hobbies', getHobbiesValue());
+                }
+            });
+
+            validator.on('fieldValidated', (result) => {
+                updateFieldUI(result.fieldName);
+                updateProgress();
+            });
+
+            function getHobbiesValue() {
+                const checkboxes = document.querySelectorAll('input[name="hobbies"]:checked');
+                return Array.from(checkboxes).map(cb => cb.value);
+            }
+
+            function updateFieldUI(fieldName) {
+                const input = document.getElementById(fieldName);
+                if (!input) return;
+
+                const result = validator.getFieldResult(fieldName);
+                if (!result) return;
+
+                input.classList.remove('error', 'warning', 'valid');
+                
+                if (!result.valid) {
+                    input.classList.add('error');
+                } else if (result.warnings.length > 0) {
+                    input.classList.add('warning');
+                } else if (result.isDirty && !result.isEmpty) {
+                    input.classList.add('valid');
+                }
+
+                const errorDiv = document.getElementById(fieldName + 'Error');
+                const warningDiv = document.getElementById(fieldName + 'Warning');
+
+                if (errorDiv) {
+                    if (result.errors.length > 0) {
+                        errorDiv.textContent = result.errors[0].message;
+                        errorDiv.style.display = 'block';
+                    } else {
+                        errorDiv.style.display = 'none';
+                    }
+                }
+
+                if (warningDiv) {
+                    if (result.warnings.length > 0) {
+                        warningDiv.textContent = result.warnings[0].message;
+                        warningDiv.style.display = 'block';
+                    } else {
+                        warningDiv.style.display = 'none';
+                    }
+                }
+            }
+
+            function updateProgress() {
+                const progress = validator.getProgress();
+                document.getElementById('progressFill').style.width = progress.percentage + '%';
+                document.getElementById('progressText').textContent = progress.percentage + '%';
+            }
+
+            function updateDebugInfo(result) {
+                const debug = {
+                    timestamp: new Date().toLocaleString(),
+                    valid: result.valid,
+                    progress: result.progress.percentage + '%',
+                    errors: result.summary.totalErrors,
+                    warnings: result.summary.totalWarnings,
+                    firstError: result.firstError?.fieldName || null,
+                    suggestions: result.summary.suggestions
+                };
+                document.getElementById('debugOutput').textContent = JSON.stringify(debug, null, 2);
+            }
+
+            function updateSuggestions(suggestions) {
+                const section = document.getElementById('suggestionsSection');
+                const list = document.getElementById('suggestionsList');
+                
+                if (suggestions.length > 0) {
+                    section.style.display = 'block';
+                    list.innerHTML = suggestions.map(s => `<li>${s}</li>`).join('');
+                } else {
+                    section.style.display = 'none';
+                }
+            }
+
+            ['realName', 'phone', 'email', 'birthday', 'address', 'amount', 'companyName'].forEach(fieldName => {
+                const input = document.getElementById(fieldName);
+                if (input) {
+                    input.addEventListener('input', (e) => {
+                        validator.setValue(fieldName, e.target.value);
+                    });
+                    
+                    input.addEventListener('blur', () => {
+                        validator.validateOnEvent(fieldName, 'blur');
+                    });
+                }
+            });
+
+            document.getElementById('hasCompany').addEventListener('change', (e) => {
+                validator.setValue('hasCompany', e.target.checked);
+            });
+
+            document.querySelectorAll('input[name="hobbies"]').forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    validator.setValue('hobbies', getHobbiesValue());
+                    validator.validateField('hobbies', 'change');
+                });
+            });
+
+            document.getElementById('demoForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const result = await validator.validateAll();
+                
+                updateDebugInfo(result);
+                updateSuggestions(result.summary.suggestions);
+                
+                Object.keys(result.fields).forEach(fieldName => {
+                    updateFieldUI(fieldName);
+                });
+
+                if (result.firstError) {
+                    const firstErrorElement = document.getElementById(result.firstError.fieldName);
+                    if (firstErrorElement) {
+                        firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        firstErrorElement.focus();
+                    }
+                }
+
+                if (result.valid) {
+                    alert('✅ 表单校验通过！\n\n' + result.summary.userReadableReport);
+                    console.log('表单数据:', validator.getValues());
+                    console.log('校验摘要:', result.summary);
+                } else {
+                    alert('❌ 表单校验未通过，请检查并修正 highlighted 的字段');
+                }
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                validator.resetForm();
+                document.getElementById('demoForm').reset();
+                document.getElementById('companyNameGroup').classList.add('hidden-field');
+                
+                Object.keys(validator.getAllResults()).forEach(fieldName => {
+                    const input = document.getElementById(fieldName);
+                    if (input) {
+                        input.classList.remove('error', 'warning', 'valid');
+                    }
+                    const errorDiv = document.getElementById(fieldName + 'Error');
+                    const warningDiv = document.getElementById(fieldName + 'Warning');
+                    if (errorDiv) errorDiv.style.display = 'none';
+                    if (warningDiv) warningDiv.style.display = 'none';
+                });
+                
+                updateProgress();
+                document.getElementById('suggestionsSection').style.display = 'none';
+                document.getElementById('debugOutput').textContent = '表单已重置';
+            });
+
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
